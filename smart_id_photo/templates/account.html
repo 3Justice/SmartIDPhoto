@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}用户中心 · 智能证件照{% endblock %}
+{% block content %}
+<section class="section-heading">
+    <span class="eyebrow">Account</span>
+    <h1>用户中心</h1>
+    <p>管理余额、头像与登录密码。</p>
+</section>
+
+<div class="account-grid">
+    <section class="card profile-card">
+        <div class="profile-avatar">
+            <img src="{{ url_for('avatar', username=current_user.username) }}" alt="用户头像">
+        </div>
+        <div>
+            <span class="muted">当前账号</span>
+            <h2>{{ current_user.username }}</h2>
+            <p class="muted">每次下载证件照消耗 {{ download_cost|int }} 余额。</p>
+        </div>
+        <div class="wallet">
+            <span>账户余额</span>
+            <strong>¥ {{ "%.2f"|format(current_balance) }}</strong>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-heading">
+            <div>
+                <span class="eyebrow">Wallet</span>
+                <h2>充值</h2>
+            </div>
+        </div>
+        <form method="post" action="{{ url_for('account_recharge') }}" class="form-stack compact">
+            <label class="field">
+                <span>充值金额</span>
+                <input type="number" name="amount" min="0.01" step="0.01" placeholder="例如 50" required>
+            </label>
+            <button class="button button-primary" type="submit">确认充值</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <div class="card-heading">
+            <div>
+                <span class="eyebrow">Avatar</span>
+                <h2>修改头像</h2>
+            </div>
+        </div>
+        <form method="post" action="{{ url_for('account_avatar') }}" enctype="multipart/form-data" class="form-stack compact">
+            <label class="field field-file">
+                <span>选择图片</span>
+                <input type="file" name="avatar" accept="image/png,image/jpeg,image/webp,image/bmp" required>
+            </label>
+            <button class="button button-secondary" type="submit">更新头像</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <div class="card-heading">
+            <div>
+                <span class="eyebrow">Security</span>
+                <h2>修改密码</h2>
+            </div>
+        </div>
+        <form method="post" action="{{ url_for('account_password') }}" class="form-stack compact">
+            <label class="field">
+                <span>原始密码</span>
+                <input type="password" name="current_password" required>
+            </label>
+            <label class="field">
+                <span>新密码</span>
+                <input type="password" name="new_password" required>
+            </label>
+            <label class="field">
+                <span>确认新密码</span>
+                <input type="password" name="confirm_password" required>
+            </label>
+            <button class="button button-secondary" type="submit">更新密码</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

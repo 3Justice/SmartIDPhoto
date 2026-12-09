@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}登录 · 智能证件照{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+{% block content %}
+<section class="auth-shell">
+    <div class="auth-hero">
+        <span class="eyebrow">Smart ID Photo</span>
+        <h1>
+            <span>一张生活照，</span>
+            <span>生成专业证件照。</span>
+        </h1>
+        <p>人像分割、纯色背景、标准尺寸、自然美颜与服装替换，全部在浏览器里完成。</p>
+        <div class="hero-chips">
+            <span>U2-Net 抠图</span>
+            <span>5 种标准尺寸</span>
+            <span>本地处理</span>
+        </div>
+        <div class="hero-orbit" aria-hidden="true">
+            <div class="orbit-card orbit-card-back"></div>
+            <div class="orbit-card orbit-card-front">
+                <span class="portrait-shape"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-panel">
+        <div class="auth-card">
+            <div class="auth-heading">
+                <span class="eyebrow">Welcome back</span>
+                <h2>登录</h2>
+                <p>继续制作你的证件照。</p>
+            </div>
+            <form method="post" class="form-stack">
+                <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+                <label class="field">
+                    <span>用户名</span>
+                    <input type="text" name="username" autocomplete="username" placeholder="请输入用户名" required autofocus>
+                </label>
+                <label class="field">
+                    <span>密码</span>
+                    <input type="password" name="password" autocomplete="current-password" placeholder="请输入密码" required>
+                </label>
+                <button class="button button-primary button-wide" type="submit">登录</button>
+            </form>
+            <div class="auth-footer">
+                <span>还没有账号？</span>
+                <a href="{{ url_for('register') }}">创建账号</a>
+            </div>
+            <div class="demo-account">
+                <span>示例账号</span>
+                <code>bupt</code>
+                <span>/</span>
+                <code>123456</code>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

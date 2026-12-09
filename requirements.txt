@@ -1,0 +1,11 @@
+opencv-python>=4.5
+numpy>=1.21
+Pillow>=9.0
+dlib>=19.24
+mediapipe>=0.10
+pymatting>=1.1
+torch>=1.10
+torchvision>=0.11
+scikit-image>=0.19
+Flask>=2.0
+Werkzeug>=2.0

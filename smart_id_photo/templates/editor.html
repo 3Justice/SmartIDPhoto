@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}证件照编辑器 · 智能证件照{% endblock %}
+{% block content %}
+<div
+    id="editor"
+    class="editor-shell"
+    data-upload-url="{{ url_for('api_upload') }}"
+    data-sample-url="{{ url_for('api_sample') }}"
+    data-process-url="{{ url_for('api_process') }}"
+    data-download-url="{{ url_for('download') }}"
+    data-download-cost="{{ download_cost|int }}"
+    data-source-url="{{ source_url or '' }}"
+    data-result-url="{{ result_url or '' }}"
+>
+    <section class="editor-hero">
+        <div>
+            <span class="eyebrow">ID Photo Studio</span>
+            <h1 class="editor-title">
+                <span>把生活照，</span>
+                <span>变成合规证件照。</span>
+            </h1>
+            <p>选择尺寸、背景与美颜方案，由本地模型完成人像分割与自然修饰。</p>
+        </div>
+        <div class="hero-status">
+            <span class="status-dot"></span>
+            <div>
+                <strong>本地处理</strong>
+                <span>图片不会上传到云端</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="editor-grid">
+        <section class="preview-card card">
+            <div class="preview-topline">
+                <div>
+                    <span class="eyebrow">Preview</span>
+                    <h2>预览</h2>
+                </div>
+                <span id="sourceName" class="source-name">{{ source_name or "尚未选择图片" }}</span>
+            </div>
+
+            <div class="preview-canvas" id="dropZone">
+                <div class="preview-placeholder {% if source_url or result_url %}is-hidden{% endif %}" id="previewPlaceholder">
+                    <div class="placeholder-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>
+                        </svg>
+                    </div>
+                    <strong>拖入或选择一张人像照片</strong>
+                    <span>支持 PNG、JPG、BMP、WebP，最大 20MB</span>
+                </div>
+                <img
+                    id="previewImage"
+                    class="preview-image {% if not source_url and not result_url %}is-hidden{% endif %}"
+                    {% if result_url %}src="{{ result_url }}"{% elif source_url %}src="{{ source_url }}"{% endif %}
+                    alt="证件照预览"
+                >
+                <div class="preview-loading is-hidden" id="previewLoading">
+                    <span class="spinner"></span>
+                    <span>处理中…</span>
+                </div>
+            </div>
+
+            <div class="preview-actions">
+                <label class="button button-ghost button-file" for="fileInput">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>
+                    </svg>
+                    选择图片
+                </label>
+                <button id="downloadButton" class="button button-dark" type="button" {% if not result_url %}disabled{% endif %}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5M5 20h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>
+                    </svg>
+                    下载 · {{ download_cost|int }} 余额
+                </button>
+            </div>
+            <p class="status-line" id="statusText" aria-live="polite">上传图片后即可生成证件照。</p>
+        </section>
+
+        <aside class="control-panel">
+            <section class="card control-card">
+                <div class="card-heading">
+                    <div>
+                        <span class="eyebrow">Source</span>
+                        <h2>上传图片</h2>
+                    </div>
+                </div>
+                <label class="upload-drop" for="fileInput">
+                    <span class="upload-drop-icon">＋</span>
+                    <span>
+                        <strong>点击选择或拖入图片</strong>
+                        <small>也可以直接使用下方示例</small>
+                    </span>
+                    <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden>
+                </label>
+                {% if samples %}
+                <div class="sample-strip">
+                    {% for sample in samples[:8] %}
+                    <button class="sample-chip" type="button" data-sample="{{ sample }}" title="{{ sample }}">
+                        <img src="{{ url_for('sample_media', filename=sample) }}" alt="{{ sample }}">
+                    </button>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </section>
+
+            <section class="card control-card">
+                <div class="card-heading">
+                    <div>
+                        <span class="eyebrow">Background</span>
+                        <h2>背景颜色</h2>
+                    </div>
+                </div>
+                <div class="segmented color-row">
+                    {% for key, item in colors.items() %}
+                    <label class="color-option">
+                        <input type="radio" name="color" value="{{ key }}" {% if key == 'white' %}checked{% endif %}>
+                        <span class="color-swatch" style="--swatch: {{ item.hex }}"></span>
+                        <span>{{ item.label }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="card control-card">
+                <div class="card-heading">
+                    <div>
+                        <span class="eyebrow">Size</span>
+                        <h2>证件照尺寸</h2>
+                    </div>
+                </div>
+                <div class="size-grid">
+                    {% for key, item in size_presets.items() %}
+                    <label class="size-option">
+                        <input type="radio" name="size" value="{{ key }}" {% if key == 'one_inch' %}checked{% endif %}>
+                        <span class="size-radio"></span>
+                        <span>
+                            <strong>{{ item.label }}</strong>
+                            <small>{{ item.detail }}</small>
+                        </span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="card control-card">
+                <div class="card-heading">
+                    <div>
+                        <span class="eyebrow">Beautify</span>
+                        <h2>美颜与修饰</h2>
+                    </div>
+                </div>
+                <div class="pill-row">
+                    {% for key, label in beautify_options.items() %}
+                    <label class="pill-option">
+                        <input type="checkbox" name="beautify" value="{{ key }}">
+                        <span>{{ label }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="card control-card">
+                <div class="card-heading">
+                    <div>
+                        <span class="eyebrow">Outfit</span>
+                        <h2>换装</h2>
+                    </div>
+                </div>
+                <div class="cloth-grid">
+                    <label class="cloth-option cloth-none">
+                        <input type="radio" name="cloth" value="" checked>
+                        <span class="cloth-preview">原图</span>
+                        <span>不换装</span>
+                    </label>
+                    {% for key, item in clothes.items() %}
+                    <label class="cloth-option">
+                        <input type="radio" name="cloth" value="{{ key }}">
+                        <span class="cloth-preview">
+                            <img src="{{ url_for('asset_media', filename=item.file) }}" alt="{{ item.label }}">
+                        </span>
+                        <span>{{ item.label }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <button id="processButton" class="button button-primary button-wide generate-button" type="button">
+                <span class="button-label">生成证件照</span>
+                <span class="button-spinner is-hidden"><span class="spinner spinner-light"></span></span>
+            </button>
+            <p class="model-note">首次生成前请按 README 安装完整依赖，并放置 U2-Net 与 dlib 模型文件。</p>
+        </aside>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/editor.js') }}"></script>
+{% endblock %}

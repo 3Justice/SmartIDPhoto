@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "smart-id-photo"
+version = "0.1.0"
+description = "Intelligent ID photo generation web application"
+readme = "README.md"
+requires-python = ">=3.9,<3.13"
+license = { text = "MIT" }
+dynamic = ["dependencies"]
+
+[project.scripts]
+smart-id-photo = "smart_id_photo.web_main:main"
+smart-id-photo-web = "smart_id_photo.web_main:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.package-data]
+smart_id_photo = [
+    "templates/*.html",
+    "static/css/*.css",
+    "static/js/*.js",
+]
+
+[tool.setuptools.packages.find]
+include = ["smart_id_photo*"]
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }

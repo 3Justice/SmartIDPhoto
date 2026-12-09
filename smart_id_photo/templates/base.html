@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>{% block title %}智能证件照{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+
+    {% if current_user %}
+    <header class="topbar">
+        <a class="brand" href="{{ url_for('index') }}">
+            <span class="brand-mark">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h2.1l1.2-1.5h4.4L15.4 5h2.1A2.5 2.5 0 0 1 20 7.5v8A2.5 2.5 0 0 1 17.5 18h-11A2.5 2.5 0 0 1 4 15.5v-8Zm8 1.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm0 1.8a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/>
+                </svg>
+            </span>
+            <span>证件照 Studio</span>
+        </a>
+        <nav class="topnav" aria-label="主导航">
+            <a class="{% if request.endpoint == 'index' %}is-active{% endif %}" href="{{ url_for('index') }}">编辑器</a>
+            <a class="{% if request.endpoint == 'account' %}is-active{% endif %}" href="{{ url_for('account') }}">用户中心</a>
+            <span class="balance-pill">
+                <span class="balance-dot"></span>
+                <span class="balance-label">余额</span>
+                <strong id="balancePillValue">{{ "%.2f"|format(current_balance) }}</strong>
+            </span>
+            <a class="avatar-link" href="{{ url_for('account') }}" title="{{ current_user.username }}">
+                <img src="{{ url_for('avatar', username=current_user.username) }}" alt="用户头像">
+            </a>
+            <a class="quiet-link" href="{{ url_for('logout') }}">退出</a>
+        </nav>
+    </header>
+    {% endif %}
+
+    <main class="page-shell">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-stack" aria-live="polite">
+        {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <script>
+        window.setTimeout(function () {
+            document.querySelectorAll('.flash').forEach(function (item) {
+                item.classList.add('is-leaving');
+            });
+        }, 4200);
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
